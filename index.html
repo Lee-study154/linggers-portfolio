@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="After Hours with the Linggers, a character design project for the 2026 Lingge! AIGC competition at Suzhou China Central Place, with an 18-second game concept film.">
+  <title>After Hours with the Linggers</title>
+  <style>
+    :root {
+      --ink: #171426;
+      --text: #171426;
+      --unit: 20px;
+      --inset: calc(2 * var(--unit));
+      --title-size: 42.5px;
+      --body-size: 25px;
+      --portrait: minmax(0, .75fr);
+      --sheet: minmax(0, 1.78fr);
+      font-family: "Neue Haas Grotesk Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      background: white;
+      color: var(--ink);
+      -webkit-text-size-adjust: 100%;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body, figure, h1, h2, h3, p { margin: 0; }
+    img, video { display: block; width: 100%; height: auto; }
+    a { color: inherit; }
+    a:focus-visible, video:focus-visible {
+      outline: 3px solid #315ce0;
+      outline-offset: -4px;
+    }
+    .visually-hidden, .skip:not(:focus) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .skip:focus {
+      position: absolute;
+      z-index: 1;
+      inset: 12px auto auto 12px;
+      background: white;
+      padding: 12px;
+    }
+    /* Atomhawk project text rows: equal columns, large section titles, regular prose. */
+    .project-header, .film-header, .character-copy {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      column-gap: var(--inset);
+      padding: var(--inset);
+    }
+    .project-header h1, .film-header h2, .character-copy h3 {
+      font-size: var(--title-size);
+      font-weight: 700;
+      letter-spacing: .027em;
+      line-height: .9;
+      text-wrap: balance;
+    }
+    .project-header h1 { text-transform: uppercase; }
+    .project-header p, .film-header p, .character-copy p {
+      font-size: var(--body-size);
+      font-weight: 400;
+      line-height: 1.3;
+      letter-spacing: .045em;
+      color: var(--text);
+    }
+    .character-copy { grid-area: copy; }
+    .character-copy h3 {
+      font-size: calc(var(--title-size) * .8);
+    }
+    @media (min-width: 1451px) { :root { --title-size: 45px; } }
+    @media (min-width: 1601px) { :root { --unit: 25px; --title-size: 50px; --body-size: 30px; } }
+    @media (min-width: 1921px) { :root { --title-size: 2.6vw; --body-size: 1.57vw; } }
+    @media (max-width: 1150px) { :root { --title-size: 40px; --body-size: 22px; } }
+    @media (max-width: 810px) { :root { --unit: 15px; --title-size: 35px; --body-size: 20px; } }
+    @media (max-width: 600px) { :root { --unit: 10px; --title-size: 30px; --body-size: 18px; } }
+    @media (max-width: 500px) { :root { --title-size: 27px; } }
+    @media (max-width: 420px) { :root { --title-size: 25px; --body-size: 16px; } }
+    .character {
+      display: grid;
+      grid-template-columns: var(--portrait) var(--sheet);
+      grid-template-areas: "portrait sheet" "copy copy";
+      align-items: start;
+      margin-bottom: var(--unit);
+    }
+    .portrait-frame { grid-area: portrait; min-width: 0; }
+    .portrait-card { position: relative; pointer-events: none; }
+    .portrait-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--light-x, 50%) var(--light-y, 50%), rgba(255,255,255,.22), transparent 48%);
+      opacity: 0;
+    }
+    .sheet { grid-area: sheet; display: block; cursor: zoom-in; }
+    .sheet img { pointer-events: none; }
+    /* Animate inner surfaces so entrance motion and pointer hit areas stay independent. */
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      .portrait-card {
+        transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+        transition: transform .4s cubic-bezier(.22,.61,.36,1);
+      }
+      .portrait-frame.is-tilting { z-index: 1; }
+      .portrait-frame.is-tilting .portrait-card { transition-duration: .12s; }
+      .portrait-card::after { transition: opacity .25s; }
+      .portrait-frame.is-tilting .portrait-card::after { opacity: 1; }
+      .sheet img { transition: transform .3s ease, box-shadow .3s ease; }
+      .sheet:is(:hover, :focus-visible) { z-index: 1; }
+      .sheet:is(:hover, :focus-visible) img {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 22px rgba(28,35,51,.22);
+      }
+    }
+
+    .film video { background: #131022; aspect-ratio: 7 / 4; }
+    .sheet-viewer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      border: 0;
+      padding: 0;
+      color: white;
+      background: #151723;
+    }
+    .sheet-viewer[open] { display: flex; flex-direction: column; }
+    @media (prefers-reduced-motion: no-preference) {
+      .sheet-viewer[open] .viewer-image { animation: unfold-sheet .32s cubic-bezier(.22,.61,.36,1); }
+      @keyframes unfold-sheet {
+        from { opacity: .25; clip-path: inset(5% 7%); }
+        to { opacity: 1; clip-path: inset(0); }
+      }
+    }
+    .viewer-tools {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      padding: 4px max(12px, env(safe-area-inset-right));
+    }
+    .viewer-tools button {
+      min-height: 44px;
+      padding: 6px 13px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    .viewer-tools button:hover { text-decoration: underline; }
+    .viewer-tools button:focus-visible { outline: 2px solid white; }
+    .viewer-image {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    .viewer-image img {
+      align-self: center;
+      justify-self: center;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      object-fit: contain;
+    }
+    .viewer-image.full-size { display: block; }
+    .viewer-image.full-size img { width: auto; height: auto; max-width: none; }
+    body:has(.sheet-viewer[open]) { overflow: hidden; }
+    @media (max-width: 900px) {
+      .project-header, .film-header, .character-copy {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .character {
+        grid-template-columns: 1fr;
+        grid-template-areas: "portrait" "copy" "sheet";
+        grid-template-rows: auto;
+        margin-bottom: 26px;
+      }
+      .character-copy { padding: var(--inset); gap: 10px; }
+    }
+
+    main {
+      overflow-x: clip;
+      position: relative;
+      isolation: isolate;
+      --mast-height: clamp(60px, 7vw, 80px);
+      --art-inset: var(--mast-height);
+    }
+    .hero {
+      position: sticky;
+      top: min(calc(-1 * var(--art-inset)), calc(100vh - 56.18vw - var(--art-inset)));
+      top: min(calc(-1 * var(--art-inset)), calc(100svh - 56.18vw - var(--art-inset)));
+      padding-top: var(--art-inset);
+      background: #f3f0f3;
+    }
+    .masthead {
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 2;
+      height: var(--mast-height);
+      padding-inline: clamp(20px, 2.67vw, 68px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #171426;
+      background: transparent;
+    }
+    .masthead.tracks-scroll {
+      position: fixed;
+      transition: background-color .5s, height .5s, color .3s;
+    }
+    .masthead.away-from-top {
+      height: 50px;
+      background-color: rgba(23,20,38,.9);
+      color: white;
+    }
+    .masthead.away-from-top .wordmark { font-size: 26px; }
+    .masthead.away-from-top .contact-link { font-size: 13px; }
+    .wordmark {
+      font-size: clamp(29px, 2.7vw, 42px);
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -.067em;
+    }
+    .wordmark { transition: font-size .5s ease; }
+    .wordmark span { display: inline-block; transform: skewX(-12deg); }
+    .contact-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .027em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: color .2s ease;
+    }
+    .contact-link::before, .contact-link::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0;
+      top: calc(50% + .68em);
+      height: 3px;
+      background: currentColor;
+      clip-path: polygon(0 25%, 30% 0, 66% 18%, 100% 80%, 70% 66%, 24% 86%, 0 100%);
+    }
+    .contact-link::before { color: inherit; }
+    .contact-link::after { transform: scaleX(0); transform-origin: left; transition: transform .2s ease; }
+    .contact-link:is(:hover, :focus-visible) { color: #ff5945; }
+    .contact-link:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes enter-view {
+        from { opacity: 0; transform: translateY(var(--entry-offset, 60px)); }
+        to { opacity: 1; transform: none; }
+      }
+      .enter-view { animation: enter-view .8s cubic-bezier(.2,.62,.32,1) both; }
+      .character h3, .character p, .film-header > * { --entry-offset: 1em; }
+      .enter-view:is(h3, p) { animation-duration: .55s; }
+      @media (max-width: 900px) {
+        .portrait-frame, .sheet { --entry-offset: 40px; }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .masthead.tracks-scroll, .wordmark, .contact-link, .contact-link::after { transition: none; }
+    }
+    .story-content { position: relative; z-index: 1; background: white; }
+    .project-header { background: #f4f2f2; scroll-margin-top: 50px; }
+    .skip:focus { z-index: 3; }
+    @media (prefers-reduced-motion: reduce) {
+      .hero { position: relative; top: auto; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#project">Skip to project</a>
+  <main>
+    <header class="masthead">
+      <span class="wordmark">Lingge<span>!</span></span>
+      <a class="contact-link" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=yl8523135%40gmail.com" target="_blank" rel="noopener noreferrer">Get in touch</a>
+    </header>
+    <figure class="hero">
+      <img src="assets/family.jpg" width="2848" height="1600" fetchpriority="high" alt="Six cyber pets appear together beneath the Huamao Linggers wordmark.">
+    </figure>
+    <div class="story-content">
+    <header class="project-header" id="project">
+      <h1>After Hours with the Linggers</h1>
+      <p>As Suzhou’s shop windows light up, the Linggers head out for the evening. For the 2026 Lingge! AIGC competition at Suzhou China Central Place, I reimagined its five mascots as cyber pets. Bobo leads this game concept from the character select screen into the street.</p>
+    </header>
+    <section aria-labelledby="characters">
+      <h2 class="visually-hidden" id="characters">Character designs</h2>
+      <article class="character">
+        <div class="portrait-frame"><div class="portrait-card"><img class="portrait" src="assets/bobo.jpg" width="1728" height="2304" loading="lazy" alt="Small dark bird with a gold crest, cyan wings and a pixel visor."></div></div>
+        <a class="sheet" href="assets/bobo-sheet.jpg" aria-label="Open Ling Bobo’s full-resolution design sheet"><img src="assets/bobo-sheet.jpg" width="2848" height="1600" loading="lazy" alt="Bobo’s three views and detailed visor, mechanical wings and jetpack."></a>
+        <div class="character-copy">
+          <h3>Ling Bobo</h3>
+          <p>The last office windows are still lit when Bobo takes off. Watch for two blue wings between the towers and a pair of pixel eyes reflected in the glass.</p>
+        </div>
+      </article>
+      <article class="character">
+        <div class="portrait-frame"><div class="portrait-card"><img class="portrait" src="assets/guoguo.jpg" width="1728" height="2304" loading="lazy" alt="Grey cat wearing headphones and holding a small blue hologram."></div></div>
+        <a class="sheet" href="assets/guoguo-sheet.jpg" aria-label="Open Ling Guoguo’s full-resolution design sheet"><img src="assets/guoguo-sheet.jpg" width="2848" height="1600" loading="lazy" alt="Guoguo’s scarf and apple, alongside studies of the hologram and segmented tail."></a>
+        <div class="character-copy">
+          <h3>Ling Guoguo</h3>
+          <p>Outside H+ Art Museum, a visitor sketches Guoguo with an apple. The cat holds out the same paw and turns the sketch into a little blue hologram.</p>
+        </div>
+      </article>
+      <article class="character">
+        <div class="portrait-frame"><div class="portrait-card"><img class="portrait" src="assets/huihui.jpg" width="1728" height="2304" loading="lazy" alt="Grey crested bird with amber optics and metal flight feathers."></div></div>
+        <a class="sheet" href="assets/huihui-sheet.jpg" aria-label="Open Ling Huihui’s full-resolution design sheet"><img src="assets/huihui-sheet.jpg" width="2848" height="1600" loading="lazy" alt="Huihui’s turnaround, feather sensors, mechanical wing plates and rear thruster."></a>
+        <div class="character-copy">
+          <h3>Ling Huihui</h3>
+          <p>A family cuts across the plaza on the way home. Huihui folds one gold feather at a time while the youngest child counts, then opens both wings to start the game again.</p>
+        </div>
+      </article>
+      <article class="character">
+        <div class="portrait-frame"><div class="portrait-card"><img class="portrait" src="assets/zhizhi.jpg" width="1728" height="2304" loading="lazy" alt="White bird beneath a glowing red flower crest."></div></div>
+        <a class="sheet" href="assets/zhizhi-sheet.jpg" aria-label="Open Ling Zhizhi’s full-resolution design sheet"><img src="assets/zhizhi-sheet.jpg" width="2848" height="1600" loading="lazy" alt="Zhizhi’s three views, holographic crest, light bands and detachable flight feathers."></a>
+        <div class="character-copy">
+          <h3>Ling Zhizhi</h3>
+          <p>In Zizhi Garden, the first notes of Kunqu carry across the water. Zhizhi holds still until the singer takes a breath, then opens a fan of glowing feathers.</p>
+        </div>
+      </article>
+      <article class="character">
+        <div class="portrait-frame"><div class="portrait-card"><img class="portrait" src="assets/xiangxiang.jpg" width="1728" height="2304" loading="lazy" alt="Violet elephant with a flower emblem and illuminated feet."></div></div>
+        <a class="sheet" href="assets/xiangxiang-sheet.jpg" aria-label="Open Ling Xiangxiang’s full-resolution design sheet"><img src="assets/xiangxiang-sheet.jpg" width="2848" height="1600" loading="lazy" alt="Xiangxiang’s patterned skirt, articulated trunk, flower pin and hover jets."></a>
+        <div class="character-copy">
+          <h3>Ling Xiangxiang</h3>
+          <p>Xiangxiang stops at a shop window. A silk jacket in the display has a knotted fastening just like the one on her lilac armour. She leans closer until her flower lights up the silk.</p>
+        </div>
+      </article>
+      <article class="character">
+        <div class="portrait-frame"><div class="portrait-card"><img class="portrait" src="assets/maomao.jpg" width="1728" height="2304" loading="lazy" alt="Blue owl with luminous lenses, mechanical wings and a projected book."></div></div>
+        <a class="sheet" href="assets/maomao-sheet.jpg" aria-label="Open Ling Maomao’s full-resolution design sheet"><img src="assets/maomao-sheet.jpg" width="2848" height="1600" loading="lazy" alt="Maomao’s owl silhouette, book emblem, scanner and folding mechanical wings."></a>
+        <div class="character-copy">
+          <h3>Ling Maomao</h3>
+          <p>At the Pingtan theatre, two storytellers are tuning their strings. A child asks what the story is called. Maomao opens the blue book on his vest to the title page.</p>
+        </div>
+      </article>
+    </section>
+    <section class="film" aria-labelledby="film-title">
+      <header class="film-header">
+        <h2 id="film-title">Travel of Linggers</h2>
+        <p>Choose a companion, fit Bobo’s wings and take off into Neon Block. This 18-second game concept film follows one character from the menu to the street.</p>
+      </header>
+      <video controls playsinline preload="metadata" poster="assets/film-poster.jpg" width="1344" height="768" aria-label="Play Travel of Linggers, an 18-second game concept film">
+        <source src="assets/travel-of-linggers-screening.mp4" type="video/mp4">
+        <a href="assets/travel-of-linggers-screening.mp4">Open the film</a>
+      </video>
+    </section>
+    </div>
+  </main>
+  <dialog class="sheet-viewer" aria-label="Character design sheet">
+    <div class="viewer-tools">
+      <button type="button" class="size-toggle">Actual size</button>
+      <button type="button" class="close-viewer" autofocus>Close</button>
+    </div>
+    <div class="viewer-image"><img alt=""></div>
+  </dialog>
+  <script>
+    const masthead = document.querySelector(".masthead");
+    masthead.classList.add("tracks-scroll");
+    function updateMasthead() {
+      masthead.classList.toggle("away-from-top", window.scrollY > 0);
+    }
+    window.addEventListener("scroll", updateMasthead, { passive: true });
+    updateMasthead();
+
+    if ("IntersectionObserver" in window) {
+      const entries = new IntersectionObserver(changes => {
+        for (const change of changes) {
+          if (!change.isIntersecting) continue;
+          change.target.classList.add("enter-view");
+          entries.unobserve(change.target);
+        }
+      });
+      const elements = document.querySelectorAll(
+        ".project-header > *, .character > *, .film-header > *, .film video"
+      );
+      elements.forEach(element => entries.observe(element));
+    }
+
+    const tiltPreference = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    for (const frame of document.querySelectorAll(".portrait-frame")) {
+      function resetTilt() {
+        frame.classList.remove("is-tilting");
+        for (const prop of ["--tilt-x", "--tilt-y", "--light-x", "--light-y"]) {
+          frame.style.removeProperty(prop);
+        }
+      }
+      frame.addEventListener("pointermove", event => {
+        if (event.pointerType === "touch" || !tiltPreference.matches) return;
+        const bounds = frame.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+        const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+        frame.style.setProperty("--tilt-x", ((.5 - y) * 36) + "deg");
+        frame.style.setProperty("--tilt-y", ((x - .5) * 36) + "deg");
+        frame.style.setProperty("--light-x", (x * 100) + "%");
+        frame.style.setProperty("--light-y", (y * 100) + "%");
+        frame.classList.add("is-tilting");
+      });
+      frame.addEventListener("pointerleave", resetTilt);
+      frame.addEventListener("pointercancel", resetTilt);
+      tiltPreference.addEventListener("change", resetTilt);
+    }
+
+    const viewer = document.querySelector(".sheet-viewer");
+    const viewport = viewer.querySelector(".viewer-image");
+    const fullImage = viewport.querySelector("img");
+    const sizeToggle = viewer.querySelector(".size-toggle");
+    let activeLink;
+
+    document.querySelectorAll("a.sheet").forEach(link => {
+      link.addEventListener("click", event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey ||
+            event.shiftKey || event.altKey || !viewer.showModal) return;
+        event.preventDefault();
+        activeLink = link;
+        const sheet = link.querySelector("img");
+        fullImage.alt = sheet.alt;
+        fullImage.src = sheet.currentSrc || sheet.src;
+        viewport.classList.remove("full-size");
+        sizeToggle.textContent = "Actual size";
+        viewer.showModal();
+        viewport.scrollTo(0, 0);
+      });
+    });
+    sizeToggle.addEventListener("click", () => {
+      const atFullSize = viewport.classList.toggle("full-size");
+      sizeToggle.textContent = atFullSize ? "Fit to screen" : "Actual size";
+      viewport.scrollTo(0, 0);
+    });
+    viewer.querySelector(".close-viewer").addEventListener("click", () => viewer.close());
+    viewer.addEventListener("close", () => {
+      fullImage.removeAttribute("src");
+      activeLink?.focus({ preventScroll: true });
+    });
+  </script>
+</body>
+</html>
